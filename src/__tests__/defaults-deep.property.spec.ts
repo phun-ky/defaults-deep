@@ -1,7 +1,7 @@
+import fc from 'fast-check';
+
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-
-import fc from 'fast-check';
 
 import defaultsDeep from '../main';
 
@@ -109,8 +109,9 @@ describe('defaultsDeep properties', () => {
         fc.constantFrom(...UNSAFE_KEYS),
         fc.dictionary(safeKey, primitive, { minKeys: 1 }),
         (key, payload) => {
-          const source = JSON.parse(`{${JSON.stringify(key)}:${JSON.stringify(payload)}}`);
-
+          const source = JSON.parse(
+            `{${JSON.stringify(key)}:${JSON.stringify(payload)}}`
+          );
           // Object.prototype has its own valueOf, toString and so on, so
           // compare all of its properties before and after
           const before = Object.getOwnPropertyDescriptors(Object.prototype);
