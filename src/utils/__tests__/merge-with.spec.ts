@@ -1,8 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- these tests merge loose, untyped shapes on purpose */
+import { isObjectLoose } from '@phun-ky/typeof';
+
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { mergeWith, MergeWithCustomizer } from '../merge-with';
-import { isObjectLoose } from '@phun-ky/typeof';
 
 describe('mergeWith', () => {
   test('that it mutates and returns the same object reference', () => {
@@ -57,9 +59,9 @@ describe('mergeWith', () => {
       if (Array.isArray(objValue) && Array.isArray(srcValue)) {
         return objValue.concat(srcValue);
       }
+
       return undefined;
     };
-
     const target = { a: [1], b: [2] };
     const source = { a: [3], b: [4] };
 
@@ -71,12 +73,15 @@ describe('mergeWith', () => {
   test("that the customizer return value is assigned even if it's null/false/0/''", () => {
     const customizer: MergeWithCustomizer = (_obj, _src, key) => {
       if (key === 'a') return null;
+
       if (key === 'b') return false;
+
       if (key === 'c') return 0;
+
       if (key === 'd') return '';
+
       return undefined;
     };
-
     const target: any = { a: 1, b: 2, c: 3, d: 4 };
     const source: any = { a: 10, b: 20, c: 30, d: 40 };
 
@@ -94,7 +99,6 @@ describe('mergeWith', () => {
       source: Record<PropertyKey, unknown>;
       stack: WeakMap<object, object>;
     }> = [];
-
     const customizer: MergeWithCustomizer = (
       objValue,
       srcValue,
@@ -104,9 +108,9 @@ describe('mergeWith', () => {
       stack
     ) => {
       calls.push({ objValue, srcValue, key, object, source, stack });
+
       return undefined;
     };
-
     const target = { a: 1 };
     const source = { a: 2 };
 
@@ -170,6 +174,7 @@ describe('mergeWith', () => {
   test('that circular references in source do not cause infinite recursion', () => {
     const target: any = {};
     const source: any = { a: {} };
+
     source.a.self = source; // circular-ish reference
 
     mergeWith(target, source);
@@ -183,7 +188,7 @@ describe('mergeWith', () => {
   test('that sources that are not objects are skipped', () => {
     const target: any = { a: 1 };
 
-    mergeWith(target, null as any, 'text' as any, 42 as any, { b: 2 });
+    mergeWith(target, null as never, 'text' as never, 42 as never, { b: 2 });
 
     assert.deepEqual(target, { a: 1, b: 2 });
   });
@@ -191,8 +196,8 @@ describe('mergeWith', () => {
   test('that a source object repeated under two keys gets its own copy per key', () => {
     const shared: any = { deep: { x: 1 } };
     const source: any = { a: shared, b: shared };
-
     const target: any = {};
+
     mergeWith(target, source);
 
     assert.deepEqual(target.a, { deep: { x: 1 } });
@@ -214,6 +219,7 @@ describe('mergeWith', () => {
 
   test('that a cycle through existing destination objects is preserved, not followed forever', () => {
     const cyclic: any = { x: 1 };
+
     cyclic.b = cyclic;
 
     const target: any = { a: { b: {} } };
@@ -226,7 +232,6 @@ describe('mergeWith', () => {
 
   test('it does not allow __proto__ prototype pollution', () => {
     const target: any = {};
-
     const payload = JSON.parse('{"__proto__":{"polluted":"yes"}}');
 
     mergeWith(target, payload);
@@ -236,7 +241,6 @@ describe('mergeWith', () => {
   });
   test('it does not allow constructor.prototype pollution', () => {
     const target: any = {};
-
     const payload = {
       constructor: {
         prototype: {

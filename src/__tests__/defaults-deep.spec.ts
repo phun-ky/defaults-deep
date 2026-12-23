@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- these tests merge loose, untyped shapes on purpose */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
@@ -7,7 +8,6 @@ describe('defaults-deep', () => {
   test('that it returns a new object (does not return any input reference)', () => {
     const a = { a: 1 };
     const b = { b: 2 };
-
     const out = defaultsDeep(a, b);
 
     assert.notEqual(out, a);
@@ -65,7 +65,6 @@ describe('defaults-deep', () => {
 
   test('that the symbol keys are merged (enumerable only)', () => {
     const sym = Symbol('k');
-
     const out = defaultsDeep({ [sym]: 1, a: 1 }, { [sym]: 2, b: 2 });
 
     // earlier args win for sym as well
@@ -75,6 +74,7 @@ describe('defaults-deep', () => {
 
   test('that it does not copy non-enumerable props from sources', () => {
     const src: any = { a: 1 };
+
     Object.defineProperty(src, 'hidden', { value: 42, enumerable: false });
 
     const out = defaultsDeep({}, src);
@@ -99,13 +99,13 @@ describe('defaults-deep', () => {
 
   test('that it keeps merging even if some sources are empty objects', () => {
     const out = defaultsDeep({ a: 1 }, {}, { b: 2 });
+
     assert.deepEqual(out, { a: 1, b: 2 });
   });
 
   test('that it does not mutate input source objects', () => {
     const a = { nested: { x: 1 } };
     const b = { nested: { y: 2 } };
-
     const out = defaultsDeep(a, b);
 
     assert.deepEqual(a, { nested: { x: 1 } });
@@ -133,6 +133,7 @@ describe('defaults-deep', () => {
 
   test('that circular-ish sources do not cause infinite recursion', () => {
     const src: any = { a: { x: 1 } };
+
     src.a.self = src; // creates a cycle
 
     const out = defaultsDeep({}, src);
